@@ -1,0 +1,13 @@
+{
+  "name": "Resonix",
+  "short_name": "Resonix",
+  "description": "Voice AI Platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07070E",
+  "theme_color": "#8B5CF6",
+  "icons": [
+    { "src": "/favicon-16x16.png", "sizes": "16x16", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

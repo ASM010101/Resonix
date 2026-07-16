@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                   String        @id @default(cuid())
+  clerkId              String        @unique
+  email                String        @unique
+  name                 String?
+  imageUrl             String?
+  plan                 Plan          @default(FREE)
+  charsUsed            Int           @default(0)
+  charsLimit           Int           @default(10000)
+  stripeCustomerId     String?       @unique
+  stripeSubscriptionId String?       @unique
+  stripePriceId        String?
+  stripeCurrentPeriodEnd DateTime?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  apiKeys              ApiKey[]
+  customVoices         CustomVoice[]
+  generations          Generation[]
+  usageRecords         UsageRecord[]
+}
+
+model ApiKey {
+  id           String    @id @default(cuid())
+  /// SHA-256 hash of the raw API key. The raw key is only ever shown once,
+  /// at creation time, and is never persisted in plaintext.
+  key          String    @unique
+  /// Short, non-secret prefix of the raw key (e.g. "vx_a1b2c3d4") shown in the
+  /// UI so users can recognize which key is which without exposing the secret.
+  keyPrefix    String    @default("")
+  name         String
+  userId       String
+  lastUsedAt   DateTime?
+  requestCount Int       @default(0)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Generation {
+  id              String           @id @default(cuid())
+  userId          String
+  text            String
+  voiceId         String
+  modelId         String
+  audioUrl        String?
+  durationSeconds Float?
+  charCount       Int
+  status          GenerationStatus @default(PENDING)
+  errorMessage    String?
+  metadata        Json?
+  createdAt       DateTime         @default(now())
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+}
+
+model CustomVoice {
+  id          String      @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  sampleUrl   String
+  modelId     String
+  status      VoiceStatus @default(PROCESSING)
+  isPublic    Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model UsageRecord {
+  id        String   @id @default(cuid())
+  userId    String
+  chars     Int
+  month     Int
+  year      Int
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, month, year])
+  @@index([userId])
+}
+
+enum Plan {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+enum GenerationStatus {
+  PENDING
+  PROCESSING
+  DONE
+  FAILED
+}
+
+enum VoiceStatus {
+  PROCESSING
+  READY
+  FAILED
+}

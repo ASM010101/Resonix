@@ -1,0 +1,424 @@
+@import "tailwindcss";
+
+/* ─── Tailwind v4 theme — maps utility classes to CSS custom properties ─────── */
+@theme inline {
+  --color-background:           var(--background);
+  --color-foreground:           var(--foreground);
+  --color-primary:              var(--primary);
+  --color-primary-foreground:   var(--primary-foreground);
+  --color-secondary:            var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted:                var(--muted);
+  --color-muted-foreground:     var(--muted-foreground);
+  --color-card:                 var(--card);
+  --color-card-foreground:      var(--card-foreground);
+  --color-border:               var(--border);
+  --color-input:                var(--input);
+  --color-ring:                 var(--ring);
+  --color-accent:               var(--accent);
+  --color-accent-foreground:    var(--accent-foreground);
+  --color-destructive:          var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success:              var(--success);
+  --color-surface:              var(--surface);
+  --color-surface-raised:       var(--surface-raised);
+
+  --font-sans:    var(--font-inter);
+  --font-display: var(--font-sora);
+  --font-mono:    var(--font-jetbrains);
+  --font-fraunces: var(--font-fraunces);
+  --font-instrument: var(--font-instrument);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+}
+
+/* ─── Light mode ─────────────────────────────────────────────────────────────── */
+:root {
+  --background:              #F5F4FF;
+  --foreground:              #0D0B1A;
+
+  --primary:                 #7C3AED;
+  --primary-foreground:      #FFFFFF;
+
+  --secondary:               #0891B2;
+  --secondary-foreground:    #FFFFFF;
+
+  --muted:                   #EAE8FF;
+  --muted-foreground:        #6B7280;
+
+  --card:                    #FFFFFF;
+  --card-foreground:         #0D0B1A;
+
+  --surface:                 rgba(255, 255, 255, 0.70);
+  --surface-raised:          rgba(255, 255, 255, 0.90);
+
+  --border:                  rgba(109, 40, 217, 0.12);
+  --input:                   rgba(0, 0, 0, 0.06);
+  --ring:                    #7C3AED;
+
+  --accent:                  #EDE9FE;
+  --accent-foreground:       #5B21B6;
+
+  --destructive:             #EF4444;
+  --destructive-foreground:  #FFFFFF;
+
+  --success:                 #10B981;
+
+  --radius: 0.75rem;
+
+  /* Glass effect helpers */
+  --glass-bg:     rgba(255, 255, 255, 0.60);
+  --glass-border: rgba(255, 255, 255, 0.80);
+  --glass-shadow: 0 8px 32px rgba(109, 40, 217, 0.08);
+
+  /* Gradient definitions */
+  --gradient-primary: linear-gradient(135deg, #7C3AED 0%, #4F46E5 50%, #0891B2 100%);
+  --gradient-glow:    radial-gradient(ellipse at center, rgba(124, 58, 237, 0.15) 0%, transparent 70%);
+  --gradient-hero:    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124, 58, 237, 0.12) 0%, transparent 100%);
+
+  /* Orb colors for hero */
+  --orb-1: rgba(124, 58, 237, 0.25);
+  --orb-2: rgba(79, 70, 229, 0.20);
+  --orb-3: rgba(8, 145, 178, 0.18);
+}
+
+/* ─── Dark mode ──────────────────────────────────────────────────────────────── */
+.dark {
+  --background:              #07070E;
+  --foreground:              #F0EEFF;
+
+  --primary:                 #8B5CF6;
+  --primary-foreground:      #FFFFFF;
+
+  --secondary:               #06B6D4;
+  --secondary-foreground:    #FFFFFF;
+
+  --muted:                   #16162A;
+  --muted-foreground:        #9CA3AF;
+
+  --card:                    #0E0E1C;
+  --card-foreground:         #F0EEFF;
+
+  --surface:                 rgba(255, 255, 255, 0.03);
+  --surface-raised:          rgba(255, 255, 255, 0.06);
+
+  --border:                  rgba(255, 255, 255, 0.07);
+  --input:                   rgba(255, 255, 255, 0.07);
+  --ring:                    #8B5CF6;
+
+  --accent:                  rgba(139, 92, 246, 0.12);
+  --accent-foreground:       #C4B5FD;
+
+  --destructive:             #F87171;
+  --destructive-foreground:  #FFFFFF;
+
+  --success:                 #34D399;
+
+  /* Glass effect helpers */
+  --glass-bg:     rgba(14, 14, 28, 0.70);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.40);
+
+  /* Gradient definitions */
+  --gradient-primary: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 50%, #06B6D4 100%);
+  --gradient-glow:    radial-gradient(ellipse at center, rgba(139, 92, 246, 0.20) 0%, transparent 70%);
+  --gradient-hero:    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(139, 92, 246, 0.18) 0%, transparent 100%);
+
+  /* Orb colors for hero */
+  --orb-1: rgba(139, 92, 246, 0.30);
+  --orb-2: rgba(109, 40, 217, 0.25);
+  --orb-3: rgba(6, 182, 212, 0.20);
+}
+
+/* ─── Base reset & root styles ───────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  min-height: 100dvh;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ─── Selection ──────────────────────────────────────────────────────────────── */
+::selection {
+  background-color: rgba(139, 92, 246, 0.25);
+  color: var(--foreground);
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}
+
+/* ─── Focus visible ──────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ─── Utility classes ────────────────────────────────────────────────────────── */
+
+/* Glass morphism card */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-dark {
+  background: rgba(14, 14, 28, 0.80);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Gradient text */
+.gradient-text {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Glow effects */
+.glow-primary {
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.35),
+              0 0 40px rgba(139, 92, 246, 0.15);
+}
+
+.glow-primary-sm {
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.25);
+}
+
+.glow-secondary {
+  box-shadow: 0 0 20px rgba(6, 182, 212, 0.35),
+              0 0 40px rgba(6, 182, 212, 0.15);
+}
+
+/* Text glow */
+.text-glow {
+  text-shadow: 0 0 30px rgba(139, 92, 246, 0.6),
+               0 0 60px rgba(139, 92, 246, 0.3);
+}
+
+/* Noise texture overlay (subtle grain) */
+.noise::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+  border-radius: inherit;
+}
+
+/* Animated grid background */
+.grid-bg {
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* Waveform bars animation */
+@keyframes wave-bar {
+  0%, 100% { transform: scaleY(0.3); }
+  50%       { transform: scaleY(1); }
+}
+
+.wave-bar {
+  animation: wave-bar 1.2s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+/* Pulse ring animation */
+@keyframes pulse-ring {
+  0%   { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+.pulse-ring {
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+/* Gradient orb float animation */
+@keyframes orb-float {
+  0%, 100% { transform: translate(0px, 0px) scale(1); }
+  33%       { transform: translate(30px, -20px) scale(1.05); }
+  66%       { transform: translate(-20px, 10px) scale(0.95); }
+}
+
+@keyframes orb-float-alt {
+  0%, 100% { transform: translate(0px, 0px) scale(1); }
+  33%       { transform: translate(-25px, 15px) scale(1.08); }
+  66%       { transform: translate(20px, -10px) scale(0.92); }
+}
+
+.orb-animate    { animation: orb-float     8s ease-in-out infinite; }
+.orb-animate-alt { animation: orb-float-alt 10s ease-in-out infinite; }
+
+/* Shimmer loading effect */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--muted) 25%,
+    var(--surface-raised) 50%,
+    var(--muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* Marquee animation for testimonials */
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  animation: marquee 30s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* ─── Reduced motion ────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─── Custom range slider ────────────────────────────────────────────────────── */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border);
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 8px rgba(139, 92, 246, 0.4);
+  transition: box-shadow 0.2s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.7);
+}
+
+/* ─── Typography helpers ─────────────────────────────────────────────────────── */
+.heading-display {
+  font-family: var(--font-sora), var(--font-inter), system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.heading-xl {
+  font-family: var(--font-sora), var(--font-inter), system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* ─── Text input container — flowing focus glow ─────────────────────────────── */
+@keyframes focus-border-flow {
+  0%   {
+    box-shadow: var(--glass-shadow),
+      0 0 0 1.5px rgba(139, 92, 246, 0.7),
+      0 0 20px rgba(139, 92, 246, 0.18),
+      0 0 60px rgba(139, 92, 246, 0.06);
+    border-color: rgba(139, 92, 246, 0.4);
+  }
+  33%  {
+    box-shadow: var(--glass-shadow),
+      0 0 0 1.5px rgba(6, 182, 212, 0.7),
+      0 0 20px rgba(6, 182, 212, 0.18),
+      0 0 60px rgba(6, 182, 212, 0.06);
+    border-color: rgba(6, 182, 212, 0.4);
+  }
+  66%  {
+    box-shadow: var(--glass-shadow),
+      0 0 0 1.5px rgba(109, 40, 217, 0.7),
+      0 0 20px rgba(109, 40, 217, 0.18),
+      0 0 60px rgba(109, 40, 217, 0.06);
+    border-color: rgba(109, 40, 217, 0.4);
+  }
+  100% {
+    box-shadow: var(--glass-shadow),
+      0 0 0 1.5px rgba(139, 92, 246, 0.7),
+      0 0 20px rgba(139, 92, 246, 0.18),
+      0 0 60px rgba(139, 92, 246, 0.06);
+    border-color: rgba(139, 92, 246, 0.4);
+  }
+}
+
+.text-input-container {
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.text-input-container:has(textarea:focus) {
+  animation: focus-border-flow 4s linear infinite;
+}
+
+.text-input-container textarea:focus,
+.text-input-container textarea:focus-visible {
+  outline: none !important;
+}
+
+/* ─── Transitions ────────────────────────────────────────────────────────────── */
+.transition-colors-smooth {
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}

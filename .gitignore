@@ -1,0 +1,85 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+build/
+
+# Environment
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Debug and local logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+ui.log
+
+# Local tool settings
+.claude/settings.local.json
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Prisma
+prisma/dev.db
+prisma/dev.db-journal
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python model server
+model-server/__pycache__/
+model-server/.venv/
+model-server/venv/
+model-server/*.egg-info/
+model-server/models/weights/
+model-server/.env
+
+# Audio cache
+public/audio/generated/
+
+# Local database fallback
+prisma/mock_db.json
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Local voice/model artifacts
+chatterbox-server/voice_profiles/
+pocket-tts-server/test_audio.wav
+pocket-tts-server/test_output.wav
+model-server/models/weights/
+*.safetensors
+*.ckpt
+*.pth
+*.pt
+*.onnx
+
+# Generated audio
+public/audio/generated/
+
+# Machine-local Kiro integrations
+.kiro/settings/mcp.json
