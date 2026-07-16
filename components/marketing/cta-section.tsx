@@ -1,27 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { toast } from "sonner";
 
 export function CtaSection() {
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email) return;
-    setLoading(true);
-    // Simulate API call
-    await new Promise((r) => setTimeout(r, 1000));
-    toast.success("You're on the list! We'll be in touch soon.");
-    setEmail("");
-    setLoading(false);
-  };
-
   return (
     <section className="relative bg-[#071522] text-[#dff6ff] overflow-hidden font-instrument">
       {/* Background Parallax Wave Layers */}
@@ -52,33 +36,26 @@ export function CtaSection() {
             Ready to Hear <span className="text-[#8cdfff]">the Future?</span>
           </h2>
           <p className="text-[#b8d8e6] text-base sm:text-lg mb-10 font-semibold max-w-xl mx-auto">
-            Join thousands of developers and creators already building with Resonix.
+            Explore the playground, create an account, and connect the REST API when you are ready to build.
           </p>
 
-          {/* Email Capture Form (rethemed) */}
-          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto mb-4 font-instrument">
-            <Input
-              type="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="h-12 flex-1 rounded-full border border-white/20 bg-white/5 text-white placeholder-white/40 focus:border-[#8cdfff] focus:ring-1 focus:ring-[#8cdfff] px-5"
-              required
-            />
-            <Button 
-              type="submit" 
-              size="lg" 
-              disabled={loading}
-              className="h-12 px-6 shrink-0 rounded-full bg-[#def8ff] text-[#08202c] font-bold hover:bg-white transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-            >
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              Get Early Access
-              {!loading && <ArrowRight className="h-4 w-4" />}
+          <div className="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto mb-4 font-instrument">
+            <Button asChild size="lg" className="h-12 px-6 rounded-full bg-[#def8ff] text-[#08202c] font-bold hover:bg-white">
+              <Link href="/signup">
+                Start building
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </Button>
-          </form>
+            <Button asChild size="lg" variant="outline" className="h-12 px-6 rounded-full border-white/30 bg-white/5 text-white hover:bg-white/10">
+              <Link href="/playground">
+                <Play className="h-4 w-4" />
+                Open playground
+              </Link>
+            </Button>
+          </div>
 
           <p className="text-xs text-[#89b8ca] font-semibold">
-            Free forever plan available. No credit card required.
+            A free development tier is available.
           </p>
         </motion.div>
       </div>

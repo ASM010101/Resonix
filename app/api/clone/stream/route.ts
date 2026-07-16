@@ -2,6 +2,12 @@ import { auth } from "@/lib/auth"
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { rateLimit, rateLimitResponse } from "@/lib/rate-limit"
+import {
+  completeUsage,
+  isQuotaExceeded,
+  releaseUsage,
+  reserveUsage,
+} from "@/lib/usage"
 
 const CLONE_URL = process.env.CHATTERBOX_SERVER_URL ?? "http://localhost:8881"
 const CLONE_API_KEY = process.env.MODEL_SERVER_API_KEY ?? ""
@@ -46,13 +52,21 @@ export async function POST(req: Request) {
   })
   if (!profile) return NextResponse.json({ error: "Voice profile not found" }, { status: 404 })
 
-  // Char-limit check (mirrors the non-streaming /api/clone route)
-  const now0 = new Date()
-  const monthUsage = await db.usageRecord.findUnique({
-    where: { userId_month_year: { userId: user.id, month: now0.getMonth() + 1, year: now0.getFullYear() } },
-  })
-  if ((monthUsage?.chars ?? 0) + text.length > user.charsLimit) {
-    return NextResponse.json({ error: "Monthly character limit exceeded." }, { status: 429 })
+  let reservation
+  try {
+    reservation = await reserveUsage({
+      userId: user.id,
+      charsLimit: user.charsLimit,
+      text,
+      voiceId: voiceProfileId,
+      modelId: "resonix-clone",
+    })
+  } catch (error) {
+    if (isQuotaExceeded(error)) {
+      return NextResponse.json({ error: "Monthly character limit exceeded." }, { status: 429 })
+    }
+    console.error("Unable to reserve clone stream quota", error)
+    return NextResponse.json({ error: "Usage service unavailable" }, { status: 503 })
   }
 
   // Forward to internal voice engine
@@ -62,18 +76,24 @@ export async function POST(req: Request) {
 
   let upstream: Response
   try {
+    if (!CLONE_API_KEY) throw new Error("MODEL_SERVER_API_KEY is required")
     upstream = await fetch(`${CLONE_URL}/v1/audio/clone/stream`, {
       method: "POST",
-      headers: CLONE_API_KEY ? { Authorization: `Bearer ${CLONE_API_KEY}` } : {},
+      headers: { Authorization: `Bearer ${CLONE_API_KEY}` },
       body: upstream_fd,
+      signal: AbortSignal.timeout(180_000),
     })
-  } catch {
+  } catch (error) {
+    console.error("Voice clone stream failed", error)
+    await releaseUsage(reservation, error).catch(() => {})
     return NextResponse.json({ error: "Voice engine unavailable" }, { status: 503 })
   }
 
   if (!upstream.ok) {
     const detail = await upstream.text().catch(() => "generation failed")
-    return NextResponse.json({ error: detail }, { status: upstream.status })
+    const error = new Error(`Clone service returned ${upstream.status}: ${detail}`)
+    await releaseUsage(reservation, error).catch(() => {})
+    return NextResponse.json({ error: "Voice generation failed" }, { status: 502 })
   }
 
   const sampleRate = parseInt(upstream.headers.get("X-Sample-Rate") ?? "24000", 10)
@@ -102,26 +122,13 @@ export async function POST(req: Request) {
         }
       }
       const durationSeconds = totalPcmBytes / (sampleRate * 2)
-      const now = new Date()
-      await Promise.all([
-        db.generation.create({
-          data: {
-            userId: user.id,
-            text,
-            voiceId: voiceProfileId,
-            modelId: "resonix-clone",
-            charCount: text.length,
-            status: "DONE",
-            durationSeconds: parseFloat(durationSeconds.toFixed(2)),
-          },
-        }),
-        db.usageRecord.upsert({
-          where: { userId_month_year: { userId: user.id, month: now.getMonth() + 1, year: now.getFullYear() } },
-          update: { chars: { increment: text.length } },
-          create: { userId: user.id, month: now.getMonth() + 1, year: now.getFullYear(), chars: text.length },
-        }),
-      ])
-    } catch { /* non-critical — don't break the stream */ }
+      await completeUsage(reservation, {
+        durationSeconds: parseFloat(durationSeconds.toFixed(2)),
+      })
+    } catch (error) {
+      console.error("Clone stream accounting failed", error)
+      await releaseUsage(reservation, error).catch(() => {})
+    }
   })()
 
   return new Response(browserStream, {

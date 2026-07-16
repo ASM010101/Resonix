@@ -50,7 +50,7 @@ class ResonixClient:
     def __init__(
         self,
         api_key: str,
-        base_url: str = "https://api.resonix.ai",
+        base_url: str = "https://resonix.ai",
         timeout: int = 120,
     ):
         self.api_key = api_key

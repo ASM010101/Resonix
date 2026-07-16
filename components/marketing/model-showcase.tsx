@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 const models = [
   {
     name: "Kokoro",
-    description: "Ultra-fast CPU inference with natural prosody. Perfect for high-volume generation.",
+    description: "Compact multilingual speech synthesis with a broad built-in voice catalog.",
     badge: "82M params",
     badgeVariant: "default" as const,
     status: "active",
@@ -14,47 +14,20 @@ const models = [
     border: "border-[#e2c6aa]",
   },
   {
-    name: "XTTS-v2",
-    description: "Cross-lingual voice cloning in 16 languages. Clone any voice, any accent.",
-    badge: "Voice Clone",
+    name: "Pocket TTS",
+    description: "CPU-oriented streaming synthesis with preloaded reusable voice states.",
+    badge: "Streaming",
     badgeVariant: "secondary" as const,
     status: "active",
     color: "from-[#fbf3e8] to-[#f4e0c9]",
     border: "border-[#e2c6aa]",
   },
   {
-    name: "StyleTTS 2",
-    description: "Human-level naturalness and expressiveness. State-of-the-art quality.",
-    badge: "SOTA",
+    name: "Chatterbox Turbo",
+    description: "Reference-audio voice profiles and sentence-level streaming for consented cloning workflows.",
+    badge: "Voice Clone",
     badgeVariant: "default" as const,
     status: "active",
-    color: "from-[#fbf3e8] to-[#f4e0c9]",
-    border: "border-[#e2c6aa]",
-  },
-  {
-    name: "Bark",
-    description: "Generative voice model with emotional speech and non-verbal sounds.",
-    badge: "Generative",
-    badgeVariant: "warning" as const,
-    status: "coming",
-    color: "from-[#fbf3e8] to-[#f4e0c9]",
-    border: "border-[#e2c6aa]",
-  },
-  {
-    name: "WhisperSpeech",
-    description: "Open and hackable TTS pipeline. Full transparency, full control.",
-    badge: "Open",
-    badgeVariant: "outline" as const,
-    status: "coming",
-    color: "from-[#fbf3e8] to-[#f4e0c9]",
-    border: "border-[#e2c6aa]",
-  },
-  {
-    name: "OpenVoice",
-    description: "Instant voice cloning with granular style control and cross-lingual support.",
-    badge: "Fast Clone",
-    badgeVariant: "default" as const,
-    status: "coming",
     color: "from-[#fbf3e8] to-[#f4e0c9]",
     border: "border-[#e2c6aa]",
   },
@@ -75,11 +48,11 @@ export function ModelShowcase() {
             Model Infrastructure
           </div>
           <h2 className="font-fraunces font-display text-[40px] md:text-[53px] tracking-[-0.028em] text-[#25170e] font-bold">
-            Powered by <span className="text-[#b75421]">World-Class Models</span>
+            Powered by <span className="text-[#b75421]">Open Models</span>
           </h2>
           <p className="text-[#5a3c28] text-base sm:text-lg max-w-2xl mx-auto mt-2 font-medium">
-            We don&apos;t lock you into one model. Our intelligent router always selects
-            the best model for your task.
+            Resonix connects three focused inference services so text-to-speech,
+            streaming, and voice-profile workflows can evolve independently.
           </p>
         </motion.div>
 

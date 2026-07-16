@@ -1,22 +1,23 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 
 const useCases = [
   {
-    title: "Support",
-    desc: "Resolve, don’t deflect. Mira detects frustration, slows down, and actually solves the ticket — in 11 languages.",
-    stat: "−38% handle time",
+    title: "Narration",
+    desc: "Turn articles, lessons, and product copy into downloadable speech with adjustable voice and pacing.",
+    stat: "Natural speech",
   },
   {
-    title: "Sales",
-    desc: "Outbound that people pick up. Warms prospects, books meetings, hands off cleanly. No robovoice.",
-    stat: "3.2× connect rate",
+    title: "Prototyping",
+    desc: "Test voice experiences through the browser playground before integrating the authenticated REST API.",
+    stat: "API-first workflow",
   },
   {
-    title: "Healthcare",
-    desc: "Appointment intake, prior-auth calls, refill reminders. HIPAA-ready, gentle bedside manner.",
-    stat: "94% patient CSAT",
+    title: "Voice Profiles",
+    desc: "Create and reuse private voice profiles for projects where you have the speaker’s consent.",
+    stat: "Reusable voices",
   },
 ];
 
@@ -57,12 +58,12 @@ export function UseCases() {
                 </p>
               </div>
               <div>
-                <button
-                  type="button"
-                  className="mt-5 text-[13.35px] font-bold underline underline-offset-4 decoration-[#d0996f] text-[#503020] hover:text-black hover:decoration-black cursor-pointer transition-colors"
+                <Link
+                  href="/playground"
+                  className="mt-5 inline-block text-[13.35px] font-bold underline underline-offset-4 decoration-[#d0996f] text-[#503020] hover:text-black hover:decoration-black transition-colors"
                 >
-                  View demo →
-                </button>
+                  Try the playground →
+                </Link>
               </div>
             </motion.div>
           ))}

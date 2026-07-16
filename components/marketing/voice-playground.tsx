@@ -21,7 +21,7 @@ export function VoicePlayground() {
               Talk to <span className="text-[#9fe8ff]">Mira.</span>
             </h3>
             <p className="mt-3 text-[16.6px] text-[#afcee0] max-w-[520px] mx-auto">
-              Type a prompt, pick a personality, hear it back in real time. This is streaming Speech-to-Speech, not TTS trickery.
+              Type a prompt, pick a voice, and hear it back. Powered by the same text-to-speech API you can build on.
             </p>
           </div>
           <PlaygroundConsole />
@@ -35,10 +35,11 @@ function PlaygroundConsole() {
   const [voice, setVoice] = useState("Mira");
   const [personality, setPersonality] = useState("Warm");
   const [text, setText] = useState(
-    "Hey, I’m Mira from Resonix. I can switch accents, emotion, and pacing in real time — want to hear it?"
+    "Hey, I’m Mira from Resonix. Type anything here and press Speak to hear it in this voice."
   );
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
 
   // Stop playing audio when voice or text changes
@@ -69,6 +70,7 @@ function PlaygroundConsole() {
       return;
     }
 
+    setError(null);
     try {
       setLoading(true);
       const res = await fetch("/api/tts/generate", {
@@ -76,43 +78,43 @@ function PlaygroundConsole() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           text,
-          voiceId: voiceIdMap[voice] || "alba",
+          voiceId: voiceIdMap[voice] || "azelma",
           modelId: "pocket-tts",
           responseFormat: "wav",
         }),
       });
 
+      if (res.status === 401) {
+        setError("Sign in to generate live audio in the full playground.");
+        return;
+      }
       if (!res.ok) {
-        throw new Error("Generation failed");
+        setError("Generation is temporarily unavailable. Please try again shortly.");
+        return;
       }
 
       const data = await res.json();
-      if (data.audioBase64) {
-        const audioSrc = `data:audio/wav;base64,${data.audioBase64}`;
-        const newAudio = new Audio(audioSrc);
-        setAudio(newAudio);
-        
-        newAudio.onended = () => {
-          setIsSpeaking(false);
-        };
-        newAudio.onerror = () => {
-          setIsSpeaking(false);
-        };
-        
-        setIsSpeaking(true);
-        newAudio.play().catch((err) => {
-          console.error("Audio playback failed:", err);
-          setIsSpeaking(false);
-        });
-      } else {
-        throw new Error("No audio returned");
+      if (!data.audioBase64) {
+        setError("No audio was returned. Please try again.");
+        return;
       }
-    } catch (e) {
-      console.warn("TTS API failed, falling back to visual mock:", e);
-      // Fallback visual mock if service is down
+
+      const newAudio = new Audio(`data:audio/wav;base64,${data.audioBase64}`);
+      setAudio(newAudio);
+      newAudio.onended = () => setIsSpeaking(false);
+      newAudio.onerror = () => {
+        setIsSpeaking(false);
+        setError("Could not play the generated audio.");
+      };
       setIsSpeaking(true);
-      const mockAudioTimeout = setTimeout(() => setIsSpeaking(false), 3000);
-      return () => clearTimeout(mockAudioTimeout);
+      newAudio.play().catch((err) => {
+        console.error("Audio playback failed:", err);
+        setIsSpeaking(false);
+        setError("Could not play the generated audio.");
+      });
+    } catch (e) {
+      console.error("TTS request failed:", e);
+      setError("Generation is temporarily unavailable. Please try again shortly.");
     } finally {
       setLoading(false);
     }
@@ -166,7 +168,7 @@ function PlaygroundConsole() {
       {/* Console trigger controls */}
       <div className="mt-3 flex items-center justify-between">
         <div className="text-[12px] text-[#8bbed0] font-medium">
-          Streaming s2s • {voice} • {personality}
+          Text-to-speech • {voice} • {personality}
         </div>
         <button
           type="button"
@@ -187,6 +189,10 @@ function PlaygroundConsole() {
       <div className="mt-4 h-[68px] rounded-[14px] bg-[#0a1b29] border border-white/[0.085] overflow-hidden relative">
         <MiniWave isSpeaking={isSpeaking} />
       </div>
+
+      {error && (
+        <p className="mt-3 text-[12.5px] text-[#ffb59a] font-medium">{error}</p>
+      )}
     </div>
   );
 }

@@ -3,21 +3,20 @@
 import { motion } from "framer-motion";
 
 export function ApiShowcase() {
-  const codeString = `import { Resonix } from "@resonix/sdk"
-
-const rx = new Resonix(process.env.RESONIX_KEY)
-
-const call = await rx.calls.create({
-  voice: "mira-warm",
-  instruction: "You are a clinic receptionist. Be concise and kind.",
-  languages: ["en", "es"],
-  tools: [ bookAppointment, lookupPatient ],
-  barge_in: true,
-  emotion: "calm"
+  const codeString = `const response = await fetch("/api/v1/speech", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": \`Bearer \${process.env.RESONIX_API_KEY}\`
+  },
+  body: JSON.stringify({
+    text: "Give every product a voice.",
+    voiceId: "af_heart",
+    responseFormat: "wav"
+  })
 })
 
-call.on("transcript", (t) => console.log(t))
-call.connect()`;
+const { audio } = await response.json()`;
 
   return (
     <section className="bg-[#f3e7d6] font-instrument overflow-hidden">
@@ -35,25 +34,25 @@ call.connect()`;
               Ship in an afternoon
             </div>
             <h3 className="font-display font-fraunces text-[40px] md:text-[52px] tracking-[-0.028em] mt-2 text-[#25170e] font-bold">
-              const voice = await resonix.call()
+              One endpoint. Any stack.
             </h3>
             <p className="mt-3 text-[16.8px] text-[#573728] max-w-[520px] font-medium">
-              Three lines to a production voice agent. WebRTC, SIP, or phone number — same API.
+              Generate speech with one authenticated HTTP request. Use the same API from any server-side language or framework.
             </p>
             
             {/* SDK Tags */}
             <div className="mt-6 flex flex-wrap gap-2 text-[12.2px] text-[#6a3b25] font-semibold">
               <span className="px-3 py-1.5 rounded-full bg-[#fbf1e5] border border-[#e1c0a4]">
-                TypeScript SDK
+                REST API
               </span>
               <span className="px-3 py-1.5 rounded-full bg-[#fbf1e5] border border-[#e1c0a4]">
-                Python
+                Python SDK
               </span>
               <span className="px-3 py-1.5 rounded-full bg-[#fbf1e5] border border-[#e1c0a4]">
-                Go
+                API key auth
               </span>
               <span className="px-3 py-1.5 rounded-full bg-[#fbf1e5] border border-[#e1c0a4]">
-                REST + WS
+                JSON responses
               </span>
             </div>
           </motion.div>

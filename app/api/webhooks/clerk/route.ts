@@ -27,30 +27,24 @@ export async function POST(req: Request) {
     return new Response("Invalid signature", { status: 400 })
   }
 
-  if (evt.type === "user.created") {
-    await db.user.create({
-      data: {
-        clerkId: evt.data.id,
-        email: evt.data.email_addresses[0]?.email_address ?? "",
-        name: [evt.data.first_name, evt.data.last_name].filter(Boolean).join(" ") || null,
-        imageUrl: evt.data.image_url,
-      },
-    }).catch(() => {}) // Ignore if already exists
-  }
+  if (evt.type === "user.created" || evt.type === "user.updated") {
+    const email = evt.data.email_addresses[0]?.email_address
+    if (!email) return new Response("User has no email address", { status: 422 })
 
-  if (evt.type === "user.updated") {
-    await db.user.update({
+    const profile = {
+      email,
+      name: [evt.data.first_name, evt.data.last_name].filter(Boolean).join(" ") || null,
+      imageUrl: evt.data.image_url,
+    }
+    await db.user.upsert({
       where: { clerkId: evt.data.id },
-      data: {
-        email: evt.data.email_addresses[0]?.email_address ?? "",
-        name: [evt.data.first_name, evt.data.last_name].filter(Boolean).join(" ") || null,
-        imageUrl: evt.data.image_url,
-      },
-    }).catch(() => {})
+      update: profile,
+      create: { clerkId: evt.data.id, ...profile },
+    })
   }
 
   if (evt.type === "user.deleted" && evt.data.id) {
-    await db.user.delete({ where: { clerkId: evt.data.id } }).catch(() => {})
+    await db.user.deleteMany({ where: { clerkId: evt.data.id } })
   }
 
   return new Response("OK", { status: 200 })

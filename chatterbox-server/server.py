@@ -4,6 +4,7 @@ Runs on port 8881.
 """
 
 import asyncio
+import hmac
 import io
 import os
 import json
@@ -29,15 +30,24 @@ log = logging.getLogger(__name__)
 # ── Config ────────────────────────────────────────────────────────────────────
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 API_KEY = os.environ.get("MODEL_SERVER_API_KEY", "")
-ALLOWED_ORIGINS = os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+    if origin.strip()
+]
+
 
 async def verify_api_key(req: Request):
     """FastAPI dependency: validate API key from Authorization header."""
     if not API_KEY:
-        return  # No key configured = dev mode
-    auth_header = req.headers.get("authorization", "")
-    if not auth_header.startswith("Bearer ") or auth_header[7:] != API_KEY:
         raise HTTPException(status_code=401, detail="Invalid or missing API key")
+
+    auth_header = req.headers.get("authorization", "")
+    scheme, separator, token = auth_header.partition(" ")
+    if scheme != "Bearer" or not separator or not hmac.compare_digest(token, API_KEY):
+        raise HTTPException(status_code=401, detail="Invalid or missing API key")
+
+
 log.info(f"Voice clone engine starting on device: {DEVICE}")
 
 # ── Voice profiles storage dir ────────────────────────────────────────────────
@@ -84,6 +94,7 @@ app = FastAPI(title="Resonix Voice Clone API", version="3.0.0", dependencies=[De
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )

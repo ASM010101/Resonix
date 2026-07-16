@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main, production-ready]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/resonix
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:validate
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Validate Python syntax
+        run: python -m py_compile model-server/main.py chatterbox-server/server.py pocket-tts-server/server.py sdk/python/resonix/client.py

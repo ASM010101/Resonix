@@ -4,6 +4,12 @@ import { db } from "@/lib/db"
 import { modelClient } from "@/lib/model-client"
 import { rateLimit, rateLimitResponse } from "@/lib/rate-limit"
 import { hashApiKey } from "@/lib/utils"
+import {
+  completeUsage,
+  isQuotaExceeded,
+  releaseUsage,
+  reserveUsage,
+} from "@/lib/usage"
 
 const schema = z.object({
   text: z.string().min(1).max(5000),
@@ -52,15 +58,26 @@ export async function POST(req: Request) {
 
   const { text, voiceId, speed, volume, responseFormat } = parsed.data
 
-  // Check char limit
-  const now = new Date()
-  const monthUsage = await db.usageRecord.findUnique({
-    where: { userId_month_year: { userId: user.id, month: now.getMonth() + 1, year: now.getFullYear() } },
-  })
-  if ((monthUsage?.chars ?? 0) + text.length > user.charsLimit) {
+  let reservation
+  try {
+    reservation = await reserveUsage({
+      userId: user.id,
+      charsLimit: user.charsLimit,
+      text,
+      voiceId,
+      modelId: "kokoro",
+    })
+  } catch (error) {
+    if (isQuotaExceeded(error)) {
+      return NextResponse.json(
+        { error: { message: "Monthly character limit exceeded", type: "rate_limit_error", code: "char_limit_exceeded" } },
+        { status: 429 },
+      )
+    }
+    console.error("Unable to reserve API quota", error)
     return NextResponse.json(
-      { error: { message: "Monthly character limit exceeded. Upgrade your plan at https://resonix.ai/pricing", type: "rate_limit_error", code: "char_limit_exceeded" } },
-      { status: 429 },
+      { error: { message: "Usage service unavailable", type: "server_error" } },
+      { status: 503 },
     )
   }
 
@@ -73,24 +90,13 @@ export async function POST(req: Request) {
       response_format: responseFormat,
     })
 
-    // Update usage — must succeed for billing accuracy
-    await Promise.all([
-      db.usageRecord.upsert({
-        where: { userId_month_year: { userId: user.id, month: now.getMonth() + 1, year: now.getFullYear() } },
-        update: { chars: { increment: text.length } },
-        create: { userId: user.id, month: now.getMonth() + 1, year: now.getFullYear(), chars: text.length },
-      }),
-      db.generation.create({
-        data: {
-          userId: user.id, text, voiceId, modelId: result.model_used,
-          charCount: text.length, status: "DONE",
-          durationSeconds: result.duration_seconds,
-        },
-      }),
-    ])
+    await completeUsage(reservation, {
+      durationSeconds: result.duration_seconds,
+      modelId: result.model_used,
+    })
 
     return NextResponse.json({
-      id: `gen_${Date.now()}`,
+      id: reservation.generationId,
       audio: result.audio_base64,
       duration_seconds: result.duration_seconds,
       characters_used: text.length,
@@ -102,10 +108,13 @@ export async function POST(req: Request) {
       },
     })
   } catch (error) {
-    console.error("TTS generation failed:", error)
+    console.error("TTS generation failed", error)
+    await releaseUsage(reservation, error).catch((releaseError) => {
+      console.error("Failed to release API quota", releaseError)
+    })
     return NextResponse.json(
-      { error: { message: "Generation failed", type: "server_error" } },
-      { status: 500 },
+      { error: { message: "Generation service unavailable", type: "server_error" } },
+      { status: 503 },
     )
   }
 }

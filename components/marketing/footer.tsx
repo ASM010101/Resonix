@@ -1,32 +1,19 @@
 import Link from "next/link";
-import { Github, Globe, MessageSquare } from "lucide-react";
+import { Github, Globe } from "lucide-react";
 
 const links: Record<string, { label: string; href: string }[]> = {
   Product: [
     { label: "Studio", href: "/studio" },
     { label: "Voice Library", href: "/voices" },
     { label: "Voice Cloning", href: "/voice-lab" },
-    { label: "API Reference", href: "/docs" },
+    { label: "Playground", href: "/playground" },
     { label: "Pricing", href: "/pricing" },
   ],
   Developers: [
     { label: "Documentation", href: "/docs" },
-    { label: "API Reference", href: "/docs#api" },
-    { label: "SDKs", href: "/docs#sdks" },
-    { label: "Status", href: "/docs#status" },
-    { label: "Changelog", href: "/docs#changelog" },
-  ],
-  Company: [
-    { label: "About", href: "#" },
-    { label: "Blog", href: "#" },
-    { label: "Careers", href: "#" },
-    { label: "Press", href: "#" },
-    { label: "Contact", href: "#" },
-  ],
-  Legal: [
-    { label: "Privacy Policy", href: "/privacy" },
-    { label: "Terms of Service", href: "/terms" },
-    { label: "Cookie Policy", href: "/cookies" },
+    { label: "API Keys", href: "/api-keys" },
+    { label: "Usage", href: "/usage" },
+    { label: "GitHub", href: "https://github.com/ASM010101/Resonix" },
   ],
 };
 
@@ -36,7 +23,7 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-6 md:px-10 py-16">
         
         {/* Link Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-10 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-12">
           {/* Brand Col */}
           <div className="md:col-span-1">
             <Link href="/" className="flex items-center gap-2.5 mb-4 group">
@@ -48,7 +35,7 @@ export function Footer() {
               </span>
             </Link>
             <p className="text-sm text-[#6d4229] leading-relaxed max-w-[220px]">
-              The voice layer for the internet. San Francisco • Lisbon.
+              Open voice infrastructure for developers and creators.
             </p>
           </div>
 
@@ -81,22 +68,13 @@ export function Footer() {
           </p>
           <div className="flex items-center gap-3">
             <a
-              href="https://github.com/resonix-ai"
+              href="https://github.com/ASM010101/Resonix"
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub"
               className="p-2 rounded-full border border-[#d9b99a]/50 text-[#6b3f26] hover:text-[#23140c] hover:bg-[#ebd4be]/40 transition-all"
             >
               <Github className="h-4 w-4" />
-            </a>
-            <a
-              href="https://discord.gg/resonix"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Discord"
-              className="p-2 rounded-full border border-[#d9b99a]/50 text-[#6b3f26] hover:text-[#23140c] hover:bg-[#ebd4be]/40 transition-all"
-            >
-              <MessageSquare className="h-4 w-4" />
             </a>
             <Link
               href="/"

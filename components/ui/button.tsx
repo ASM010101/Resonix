@@ -92,10 +92,24 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    const Comp = asChild ? Slot : "button";
+    // When `asChild` is used, Radix `Slot` requires exactly one React element
+    // child. Injecting icon/loading siblings would produce multiple children
+    // and throw `React.Children.only`, so we pass `children` through untouched
+    // and let the consumer compose their own content.
+    if (asChild) {
+      return (
+        <Slot
+          ref={ref}
+          className={cn(buttonVariants({ variant, size }), className)}
+          {...props}
+        >
+          {children}
+        </Slot>
+      );
+    }
 
     return (
-      <Comp
+      <button
         ref={ref}
         className={cn(buttonVariants({ variant, size }), className)}
         disabled={disabled || loading}
@@ -108,7 +122,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         )}
         {children}
         {!loading && rightIcon}
-      </Comp>
+      </button>
     );
   }
 );

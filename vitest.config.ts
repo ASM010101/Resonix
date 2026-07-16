@@ -11,7 +11,6 @@ export default defineConfig({
       "model-server/**",
       "chatterbox-server/**",
       "pocket-tts-server/**",
-      "resonix-scroll-animated-landing-page/**",
       "sdk/**",
     ],
   },

@@ -3,10 +3,10 @@ from setuptools import setup, find_packages
 setup(
     name="resonix",
     version="0.1.0",
-    description="Official Python SDK for Resonix AI — voice generation, cloning, and streaming",
+    description="Python client for the Resonix speech API",
     author="Resonix AI",
     author_email="dev@resonix.ai",
-    url="https://github.com/resonix/resonix-python",
+    url="https://github.com/ASM010101/Resonix",
     packages=find_packages(),
     python_requires=">=3.8",
     install_requires=[],

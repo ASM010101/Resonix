@@ -25,7 +25,7 @@ function useSafeAuth(): { isSignedIn: boolean | undefined } {
 const plans = [
   {
     name: "Build",
-    description: "Perfect for experimenting",
+    description: "For evaluation and prototypes",
     monthlyPrice: 0,
     yearlyPrice: 0,
     cta: "Start Free",
@@ -35,16 +35,16 @@ const plans = [
     priceKey: null,
     features: [
       "10,000 characters / month",
-      "20 built-in voices",
-      "3 languages",
-      "Basic API access",
-      "Community support",
-      "Standard inference speed",
+      "Built-in voice catalog",
+      "9 language families",
+      "Browser playground",
+      "Hashed API keys",
+      "Usage dashboard",
     ],
   },
   {
     name: "Scale",
-    description: "For creators & developers",
+    description: "For active products and creators",
     monthlyPrice: 19,
     yearlyPrice: 15,
     cta: "Start Pro",
@@ -55,18 +55,16 @@ const plans = [
     priceKey: "pro",
     features: [
       "1,000,000 characters / month",
-      "200+ built-in voices",
-      "50+ languages",
-      "Voice cloning (5 voices)",
-      "Priority inference speed",
-      "Full API access",
-      "Email support",
+      "Built-in voice catalog",
+      "Voice-profile workflows",
+      "Streaming endpoints",
+      "REST API access",
       "Usage analytics",
     ],
   },
   {
     name: "Harbor",
-    description: "For teams at scale",
+    description: "For custom deployment requirements",
     monthlyPrice: null,
     yearlyPrice: null,
     cta: "Contact Sales",
@@ -75,14 +73,12 @@ const plans = [
     highlighted: false,
     priceKey: null,
     features: [
-      "Unlimited characters",
-      "All voices & languages",
-      "Unlimited voice cloning",
-      "Custom model fine-tuning",
-      "Dedicated inference cluster",
-      "99.99% SLA",
-      "Priority 24/7 support",
-      "Custom integrations",
+      "Custom character allowance",
+      "Deployment architecture review",
+      "Private inference options",
+      "Custom support agreement",
+      "Team onboarding",
+      "Volume pricing",
     ],
   },
 ];
@@ -282,7 +278,7 @@ export function Pricing() {
         </div>
 
         <div className="mt-8 text-center text-xs sm:text-[13.3px] text-[#7b4b2e] font-semibold">
-          Volume discounts after 250k minutes/mo. Enterprise egress included.
+          Character usage is metered monthly. Contact sales for custom deployment needs.
         </div>
 
       </div>

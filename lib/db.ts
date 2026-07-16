@@ -419,11 +419,10 @@ function getDbHostAndPort(): { host: string; port: number } {
   return { host: "localhost", port: 5432 };
 }
 
-// The JSON mock DB is a local-development-only convenience so the app can be
-// explored without standing up Postgres first. It must NEVER silently kick in
-// in production — a production outage should surface as a loud error, not a
-// quiet switch to an unpersisted, non-durable, single-instance JSON file.
-const MOCK_DB_ALLOWED = process.env.NODE_ENV !== "production";
+// The JSON database is an explicit local-development tool. It is never
+// selected merely because PostgreSQL is unavailable.
+const MOCK_DB_ALLOWED =
+  process.env.NODE_ENV !== "production" && process.env.USE_MOCK_DB === "true";
 
 async function testConnection(): Promise<boolean> {
   if (connectionTested) return isDbOnline;
@@ -436,7 +435,7 @@ async function testConnection(): Promise<boolean> {
     connectionTested = true;
     if (!MOCK_DB_ALLOWED) {
       throw new Error(
-        `Database unreachable at ${host}:${port}. Refusing to fall back to the local JSON mock DB in production.`
+        `Database unreachable at ${host}:${port}. Set USE_MOCK_DB=true only for explicit local development.`
       );
     }
     console.warn("⚠️ PostgreSQL database is OFFLINE. Using self-contained local JSON fallback DB (development only).");
@@ -487,7 +486,7 @@ export const db = new Proxy(realPrisma as unknown as Record<string, unknown>, {
                 }
                 if (isConnectionError) {
                   isDbOnline = false;
-                  throw new Error(`Database connection lost during ${String(method)}. Refusing to fall back to mock DB in production.`);
+                  throw new Error(`Database connection lost during ${String(method)}.`);
                 }
                 throw err;
               }
@@ -515,7 +514,7 @@ export const db = new Proxy(realPrisma as unknown as Record<string, unknown>, {
             }
             if (isConnectionError) {
               isDbOnline = false;
-              throw new Error("Database connection lost during transaction. Refusing to fall back to mock DB in production.");
+              throw new Error("Database connection lost during transaction.");
             }
             throw err;
           }

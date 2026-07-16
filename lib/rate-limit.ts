@@ -35,8 +35,6 @@ type LimitType = keyof typeof LIMITS
 
 const hasUpstash = !!process.env.UPSTASH_REDIS_REST_URL && !!process.env.UPSTASH_REDIS_REST_TOKEN
 
-let warnedAboutMemoryFallback = false
-
 // ─── Upstash-backed limiter (production) ──────────────────────────────────────
 
 let redis: Redis | null = null
@@ -124,13 +122,9 @@ export async function rateLimit(
     return { success, remaining, reset }
   }
 
-  if (process.env.NODE_ENV === "production" && !warnedAboutMemoryFallback) {
-    warnedAboutMemoryFallback = true
-    console.error(
-      "\n⚠️ Rate limiting is running on the in-memory fallback in production. " +
-      "This limit is per-instance only and will NOT be enforced correctly behind " +
-      "multiple server instances or serverless invocations. Set UPSTASH_REDIS_REST_URL " +
-      "and UPSTASH_REDIS_REST_TOKEN to enable distributed rate limiting.\n"
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "Distributed rate limiting is required in production. Configure UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN.",
     )
   }
 

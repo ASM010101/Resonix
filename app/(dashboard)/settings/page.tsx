@@ -18,9 +18,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useUsage } from "@/lib/hooks"
 
 const PLAN_FEATURES: Record<string, string[]> = {
-  FREE: ["10,000 characters/month", "20 built-in voices", "3 languages", "Basic API access"],
-  PRO: ["1,000,000 characters/month", "200+ built-in voices", "50+ languages", "Voice cloning (5 voices)", "Priority inference", "Full API access"],
-  ENTERPRISE: ["Unlimited characters", "All voices & languages", "Unlimited voice cloning", "Custom models", "Dedicated cluster", "24/7 support"],
+  FREE: ["10,000 characters / month", "Built-in voice catalog", "9 language families", "Browser playground", "REST API access"],
+  PRO: ["1,000,000 characters / month", "Built-in voice catalog", "Voice-profile workflows", "Streaming endpoints", "REST API access", "Usage analytics"],
+  ENTERPRISE: ["Custom character allowance", "Private inference options", "Deployment architecture review", "Custom support agreement", "Volume pricing"],
 }
 
 const hasClerk = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
@@ -30,7 +30,6 @@ function SettingsContent() {
   const isLoaded = hasClerk ? clerkLoaded : true;
   const searchParams = useSearchParams()
   const [saving, setSaving] = useState(false)
-  const [deleteText, setDeleteText] = useState("")
   const [notifications, setNotifications] = useState({ completion: true, limit: true, updates: false, weekly: false })
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
@@ -249,16 +248,18 @@ function SettingsContent() {
               <AlertTriangle className="h-5 w-5 text-destructive mt-0.5 shrink-0" />
               <div>
                 <h3 className="font-semibold text-destructive">Delete Account</h3>
-                <p className="text-sm text-muted-foreground mt-1">This action is permanent and irreversible. All your data, API keys, generated audio, and custom voices will be deleted forever.</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Account deletion is permanent and irreversible. All of your data, API keys, generated
+                  audio, and custom voices will be removed. To protect against accidental loss, deletions
+                  are processed through a verified support request.
+                </p>
               </div>
             </div>
-            <div className="space-y-2">
-              <Label className="text-destructive/80 text-xs">Type <strong>DELETE</strong> to confirm</Label>
-              <Input value={deleteText} onChange={(e) => setDeleteText(e.target.value)} placeholder="DELETE" className="border-destructive/30" />
-            </div>
-            <Button variant="destructive" disabled={deleteText !== "DELETE"} onClick={() => toast.error("Please contact support@resonix.ai to delete your account.")}>
-              Delete My Account
-            </Button>
+            <a href="mailto:support@resonix.ai?subject=Account%20deletion%20request">
+              <Button variant="destructive">
+                Request Account Deletion
+              </Button>
+            </a>
           </div>
         </TabsContent>
       </Tabs>

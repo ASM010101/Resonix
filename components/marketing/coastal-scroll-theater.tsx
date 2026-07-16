@@ -101,7 +101,7 @@ export function CoastalScrollTheater() {
             <em className="font-display font-[550] not-italic text-[#b75421]"> Real.</em>
           </h1>
           <p className="mt-6 max-w-[540px] text-base sm:text-lg leading-relaxed text-[#4a3020]/90">
-            Generate, clone, and stream lifelike voices at scale. The most powerful voice platform for developers, creators, and businesses worldwide.
+            Generate, clone, and stream lifelike voices with a simple API. A developer-first voice platform for creators, products, and teams.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a href="#playground" className="px-6 py-3 rounded-full bg-[#241610] text-[#fbeee1] text-[13.8px] font-medium hover:bg-black transition-colors">
@@ -112,9 +112,9 @@ export function CoastalScrollTheater() {
             </Link>
           </div>
           <div className="mt-8 flex items-center gap-5 text-xs text-[#5a3b28] font-bold">
-            <span>&lt;100ms first-byte latency</span>
+            <span>Streaming REST API</span>
             <span>·</span>
-            <span>99.9% platform uptime</span>
+            <span>9 language families</span>
           </div>
         </div>
 
@@ -122,12 +122,12 @@ export function CoastalScrollTheater() {
         <div className="relative px-6 py-20 flex flex-col items-center text-center overflow-hidden border-b border-[#e5cfb8]"
           style={{ background: "linear-gradient(180deg, #f6efe5 0%, #e2cfb6 100%)" }}
         >
-          <div className="text-[11.5px] uppercase tracking-[0.19em] text-[#b0734a] mb-4">Native Speech-to-Speech</div>
+          <div className="text-[11.5px] uppercase tracking-[0.19em] text-[#b0734a] mb-4">Natural Text-to-Speech</div>
           <h2 className="font-display font-fraunces text-3xl sm:text-5xl leading-tight text-[#2c150b]">
             Robotic IVRs get washed out.
           </h2>
           <p className="mt-4 max-w-[500px] text-sm sm:text-base text-[#563a29] leading-relaxed">
-            Customers can hear the difference. Resonix holds cadence, breath, and emotion naturally across all 50+ supported languages.
+            Hear the difference. Resonix holds cadence, breath, and emotion naturally across nine language families.
           </p>
         </div>
 
@@ -401,9 +401,9 @@ export function CoastalScrollTheater() {
                 <div className="mt-8 flex flex-wrap items-center gap-4 px-4 py-2.5 rounded-full bg-[#fcf5eb]/60 backdrop-blur-sm border border-[#ead3bc]/70 text-xs sm:text-[12.7px] text-[#714426] font-bold shadow-sm">
                   <span>↓ Scroll to dive</span>
                   <span className="w-1.5 h-1.5 rounded-full bg-[#b86e3d]/50"></span>
-                  <span>&lt;100ms latency</span>
+                  <span>Streaming output</span>
                   <span className="w-1.5 h-1.5 rounded-full bg-[#b86e3d]/50"></span>
-                  <span>99.9% uptime</span>
+                  <span>Open models</span>
                 </div>
               </motion.div>
 
@@ -412,12 +412,12 @@ export function CoastalScrollTheater() {
                 style={{ opacity: copy2Opacity }}
                 className="absolute inset-0 flex flex-col justify-center items-center text-center pointer-events-none"
               >
-                <div className="text-[11.5px] uppercase tracking-[0.19em] text-[#f0b990] mb-4">Native Speech-to-Speech</div>
+                <div className="text-[11.5px] uppercase tracking-[0.19em] text-[#f0b990] mb-4">Natural Text-to-Speech</div>
                 <h2 className="font-display font-fraunces text-[48px] md:text-[68px] leading-[0.95] tracking-[-0.032em] text-[#fde9d7] text-center">
                   Robotic IVRs<br />get washed out.
                 </h2>
                 <p className="mt-5 max-w-[540px] text-[17px] sm:text-[17.8px] text-[#f3d4bc]/85 leading-relaxed text-center">
-                  Customers can hear the difference. Resonix holds cadence, breath, and emotion naturally across all 50+ supported languages.
+                  Hear the difference. Resonix holds cadence, breath, and emotion naturally across nine language families.
                 </p>
               </motion.div>
 

@@ -11,6 +11,7 @@ Endpoints:
 """
 
 import asyncio
+import hmac
 import io
 import logging
 import os
@@ -32,14 +33,21 @@ logger = logging.getLogger(__name__)
 
 # ── Security ──────────────────────────────────────────────────────────────────
 API_KEY = os.environ.get("MODEL_SERVER_API_KEY", "")
-ALLOWED_ORIGINS = os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+    if origin.strip()
+]
+
 
 async def verify_api_key(req: Request):
     """FastAPI dependency: validate API key from Authorization header."""
     if not API_KEY:
-        return  # No key configured = dev mode
+        raise HTTPException(status_code=401, detail="Invalid or missing API key")
+
     auth_header = req.headers.get("authorization", "")
-    if not auth_header.startswith("Bearer ") or auth_header[7:] != API_KEY:
+    scheme, separator, token = auth_header.partition(" ")
+    if scheme != "Bearer" or not separator or not hmac.compare_digest(token, API_KEY):
         raise HTTPException(status_code=401, detail="Invalid or missing API key")
 
 # ── Voice mapping: Kokoro prefix → PocketTTS built-in voices ─────────────────
@@ -98,7 +106,13 @@ async def lifespan(app: FastAPI):
     VOICE_STATES = {}
 
 app = FastAPI(title="Resonix Pocket TTS", lifespan=lifespan, dependencies=[Depends(verify_api_key)])
-app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -221,4 +235,5 @@ async def stream_speech(
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("server:app", host="0.0.0.0", port=8882, log_level="info")
+    port = int(os.environ.get("PORT", 8882))
+    uvicorn.run(app, host="0.0.0.0", port=port, log_level="info")

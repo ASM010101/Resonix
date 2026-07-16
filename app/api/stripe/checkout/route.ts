@@ -2,7 +2,7 @@ import { auth, currentUser } from "@/lib/auth"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { db } from "@/lib/db"
-import { stripe } from "@/lib/stripe"
+import { stripe, PLANS } from "@/lib/stripe"
 
 const schema = z.object({
   priceId: z.string().min(1),
@@ -17,6 +17,15 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid price" }, { status: 400 })
 
   const { priceId } = parsed.data
+  const allowedPriceIds = new Set([
+    PLANS.PRO.monthlyPriceId,
+    PLANS.PRO.yearlyPriceId,
+    PLANS.ENTERPRISE.monthlyPriceId,
+    PLANS.ENTERPRISE.yearlyPriceId,
+  ].filter(Boolean))
+  if (!allowedPriceIds.has(priceId)) {
+    return NextResponse.json({ error: "Invalid price" }, { status: 400 })
+  }
 
   // Get or create user
   let user = await db.user.findUnique({ where: { clerkId: userId } })

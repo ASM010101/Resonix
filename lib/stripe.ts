@@ -37,6 +37,7 @@ export const PLANS = {
 } as const
 
 export function planFromPriceId(priceId: string): { plan: "PRO" | "ENTERPRISE"; charsLimit: number } | null {
+  if (!priceId) return null
   if (priceId === PLANS.PRO.monthlyPriceId || priceId === PLANS.PRO.yearlyPriceId) {
     return { plan: "PRO", charsLimit: PLANS.PRO.charsLimit }
   }

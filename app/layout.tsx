@@ -7,12 +7,13 @@ import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://resonix.ai"),
   title: {
     default: "Resonix — Voice AI Platform",
     template: "%s | Resonix",
   },
   description:
-    "Generate, clone, and stream lifelike AI voices at scale. The most powerful open-source voice AI platform for developers, creators, and businesses.",
+    "Generate, clone, and stream AI speech through a browser workspace and authenticated REST API.",
   keywords: [
     "voice AI",
     "text to speech",
@@ -27,20 +28,18 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://resonix.ai",
+    url: "/",
     siteName: "Resonix",
     title: "Resonix — Voice AI Platform",
-    description:
-      "Generate, clone, and stream lifelike AI voices at scale.",
+    description: "Generate, clone, and stream AI speech with Resonix.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Resonix — Voice AI Platform",
-    description: "Generate, clone, and stream lifelike AI voices at scale.",
-    creator: "@resonix",
+    description: "Generate, clone, and stream AI speech with Resonix.",
   },
   icons: {
-    icon: "/favicon.ico",
+    icon: "/icon.svg",
   },
   manifest: "/site.webmanifest",
 };
@@ -68,12 +67,8 @@ export default function RootLayout({
   const publishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
   if (!publishableKey && process.env.NODE_ENV === "production") {
-    // Loud, not silent: a production deployment with no real Clerk key means
-    // every "Sign in" / "Sign up" flow is non-functional. Fail visibly in logs
-    // rather than quietly rendering a broken auth experience to real users.
-    console.error(
-      "\n❌ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY is not set in production. " +
-      "Authentication will not work. Set this environment variable before deploying.\n"
+    throw new Error(
+      "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY is required in production",
     );
   }
 

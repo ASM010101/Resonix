@@ -1,10 +1,9 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import { Copy, Check, ChevronRight, Code2, Zap, Globe, Shield, AlertCircle, BookOpen, ExternalLink, Eye, EyeOff } from "lucide-react"
+import { Copy, Check, ChevronRight, Code2, Zap, Globe, Shield, AlertCircle, BookOpen, ExternalLink } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
-import { useApiKeys } from "@/lib/hooks"
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -22,7 +21,6 @@ const NAV_ITEMS: NavItem[] = [
   { id: "overview",       label: "Overview",          icon: <BookOpen className="h-3.5 w-3.5" /> },
   { id: "authentication", label: "Authentication",     icon: <Shield className="h-3.5 w-3.5" /> },
   { id: "generate",       label: "Generate Speech",    icon: <Zap className="h-3.5 w-3.5" /> },
-  { id: "stream",         label: "Stream Speech",      icon: <Code2 className="h-3.5 w-3.5" /> },
   { id: "voices",         label: "List Voices",        icon: <Globe className="h-3.5 w-3.5" /> },
   { id: "languages",      label: "Language Codes",     icon: <Globe className="h-3.5 w-3.5" /> },
   { id: "errors",         label: "Error Reference",    icon: <AlertCircle className="h-3.5 w-3.5" /> },
@@ -262,11 +260,11 @@ function EndpointHeader({ method, path }: { method: "GET" | "POST" | "DELETE" | 
 
 export function DocsContent() {
   const [codeLang, setCodeLang] = useState<Lang>("curl")
-  const { data: apiKeys } = useApiKeys()
-  const apiKey = apiKeys?.[0]?.key ?? "YOUR_API_KEY"
+  // API keys are shown in full only once, at creation time, on the API Keys page.
+  // Stored keys are hashed, so documentation always uses a placeholder.
+  const apiKey = "YOUR_API_KEY"
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [activeSection, setActiveSection] = useState("overview")
-  const [keyVisible, setKeyVisible] = useState(false)
   const contentRef = useRef<HTMLDivElement>(null)
 
   // Scroll-based active section tracking (content scrolls inside contentRef, not the viewport)
@@ -307,27 +305,31 @@ export function DocsContent() {
 
   const authCode: Record<Lang, string> = {
     curl: `# Pass your API key as a Bearer token
-curl -H "Authorization: Bearer ${"{apiKey}".replace("{apiKey}", apiKey)}" \\
-  https://api.resonix.ai/api/tts/generate`,
-    js: `const client = new ResonixClient({ apiKey: "${"{apiKey}".replace("{apiKey}", apiKey)}" })`,
-    python: `client = Resonix(api_key="${"{apiKey}".replace("{apiKey}", apiKey)}")`,
+curl -X POST https://resonix.ai/api/v1/speech \\
+  -H "Authorization: Bearer ${apiKey}" \\
+  -H "Content-Type: application/json" \\
+  -d '{"text": "Hello", "voiceId": "af_heart"}'`,
+    js: `const client = new ResonixClient({ apiKey: "${apiKey}" })`,
+    python: `from resonix import ResonixClient
+
+client = ResonixClient(api_key="${apiKey}")`,
   }
 
   const generateCode: Record<Lang, string> = {
-    curl: `curl -X POST https://api.resonix.ai/api/v1/speech \\
+    curl: `curl -X POST https://resonix.ai/api/v1/speech \\
   -H "Content-Type: application/json" \\
-  -H "Authorization: Bearer ${"{apiKey}".replace("{apiKey}", apiKey)}" \\
+  -H "Authorization: Bearer ${apiKey}" \\
   -d '{
     "text": "Hello from Resonix!",
     "voiceId": "af_heart",
     "speed": 1.0,
     "responseFormat": "wav"
   }'`,
-    js: `const response = await fetch("https://api.resonix.ai/api/v1/speech", {
+    js: `const response = await fetch("https://resonix.ai/api/v1/speech", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
-    "Authorization": \`Bearer ${"{apiKey}".replace("{apiKey}", apiKey)}\`
+    "Authorization": \`Bearer ${apiKey}\`
   },
   body: JSON.stringify({
     text: "Hello from Resonix!",
@@ -343,7 +345,7 @@ audioEl.play()`,
     python: `# Using the Resonix Python SDK
 from resonix import ResonixClient
 
-client = ResonixClient(api_key="${"{apiKey}".replace("{apiKey}", apiKey)}")
+client = ResonixClient(api_key="${apiKey}")
 audio = client.generate(
     "Hello from Resonix!",
     voice="af_heart",
@@ -354,71 +356,26 @@ audio.save("output.wav")
 print(f"Duration: {audio.duration_seconds}s")`,
   }
 
-  const streamCode: Record<Lang, string> = {
-    curl: `curl -X POST https://api.resonix.ai/api/tts/stream \\
-  -H "Content-Type: application/json" \\
-  -H "Authorization: Bearer ${"{apiKey}".replace("{apiKey}", apiKey)}" \\
-  -d '{"text": "Hello!", "voiceId": "af_heart"}' \\
-  --output audio.wav`,
-    js: `const response = await fetch("https://api.resonix.ai/api/tts/stream", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "Authorization": \`Bearer ${"{apiKey}".replace("{apiKey}", apiKey)}\`
-  },
-  body: JSON.stringify({ text: "Hello!", voiceId: "af_heart" })
-})
-
-// Response is a raw audio/wav stream
-const buffer = await response.arrayBuffer()
-const blob = new Blob([buffer], { type: "audio/wav" })
-const url = URL.createObjectURL(blob)
-const audio = new Audio(url)
-audio.play()`,
-    python: `import requests
-
-response = requests.post(
-    "https://api.resonix.ai/api/tts/stream",
-    headers={
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer ${"{apiKey}".replace("{apiKey}", apiKey)}"
-    },
-    json={"text": "Hello!", "voice_id": "af_heart"},
-    stream=True
-)
-
-with open("audio.wav", "wb") as f:
-    for chunk in response.iter_content(chunk_size=8192):
-        f.write(chunk)`,
-  }
-
   const voicesCode: Record<Lang, string> = {
-    curl: `curl https://api.resonix.ai/api/voices \\
-  -H "Authorization: Bearer ${"{apiKey}".replace("{apiKey}", apiKey)}"`,
-    js: `const response = await fetch("https://api.resonix.ai/api/voices", {
-  headers: { "Authorization": \`Bearer ${"{apiKey}".replace("{apiKey}", apiKey)}\` }
-})
+    curl: `curl https://resonix.ai/api/voices`,
+    js: `const response = await fetch("https://resonix.ai/api/voices")
 const { voices } = await response.json()`,
     python: `import requests
 
-response = requests.get(
-    "https://api.resonix.ai/api/voices",
-    headers={"Authorization": f"Bearer ${"{apiKey}".replace("{apiKey}", apiKey)}"}
-)
+response = requests.get("https://resonix.ai/api/voices")
 voices = response.json()["voices"]`,
   }
 
   const quickstartCode: Record<Lang, string> = {
     curl: `# 1. List available voices
-curl https://api.resonix.ai/api/voices \\
-  -H "Authorization: Bearer ${"{apiKey}".replace("{apiKey}", apiKey)}"
+curl https://resonix.ai/api/voices
 
 # 2. Generate speech
-curl -X POST https://api.resonix.ai/api/tts/generate \\
+curl -X POST https://resonix.ai/api/v1/speech \\
   -H "Content-Type: application/json" \\
-  -H "Authorization: Bearer ${"{apiKey}".replace("{apiKey}", apiKey)}" \\
+  -H "Authorization: Bearer ${apiKey}" \\
   -d '{"text": "Welcome to Resonix.", "voiceId": "af_heart"}' \\
-  | jq -r '.audioBase64' \\
+  | jq -r '.audio' \\
   | base64 --decode > output.wav
 
 # 3. Play it
@@ -426,59 +383,50 @@ afplay output.wav   # macOS
 # aplay output.wav  # Linux`,
     js: `import fs from "fs"
 
-const API_KEY = "${"{apiKey}".replace("{apiKey}", apiKey)}"
-const BASE = "https://api.resonix.ai"
+const API_KEY = "${apiKey}"
+const BASE = "https://resonix.ai"
 
 async function main() {
   // 1. List voices
-  const { voices } = await fetch(\`\${BASE}/api/voices\`, {
-    headers: { Authorization: \`Bearer \${API_KEY}\` }
-  }).then(r => r.json())
+  const { voices } = await fetch(\`\${BASE}/api/voices\`).then(r => r.json())
   console.log("Available voices:", voices.map(v => v.id))
 
   // 2. Generate speech
-  const { audioBase64 } = await fetch(\`\${BASE}/api/tts/generate\`, {
+  const { audio } = await fetch(\`\${BASE}/api/v1/speech\`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: \`Bearer \${API_KEY}\` },
     body: JSON.stringify({ text: "Welcome to Resonix.", voiceId: voices[0].id })
   }).then(r => r.json())
 
   // 3. Save to file
-  fs.writeFileSync("output.wav", Buffer.from(audioBase64, "base64"))
+  fs.writeFileSync("output.wav", Buffer.from(audio, "base64"))
   console.log("Saved to output.wav")
 }
 
 main()`,
     python: `import requests, base64
 
-API_KEY = "${"{apiKey}".replace("{apiKey}", apiKey)}"
-BASE = "https://api.resonix.ai"
+API_KEY = "${apiKey}"
+BASE = "https://resonix.ai"
 
 # 1. List voices
-voices = requests.get(
-    f"{BASE}/api/voices",
-    headers={"Authorization": f"Bearer {API_KEY}"}
-).json()["voices"]
+voices = requests.get(f"{BASE}/api/voices").json()["voices"]
 print("Available voices:", [v["id"] for v in voices])
 
 # 2. Generate speech
 data = requests.post(
-    f"{BASE}/api/tts/generate",
+    f"{BASE}/api/v1/speech",
     headers={"Content-Type": "application/json", "Authorization": f"Bearer {API_KEY}"},
-    json={"text": "Welcome to Resonix.", "voice_id": voices[0]["id"]}
+    json={"text": "Welcome to Resonix.", "voiceId": voices[0]["id"]}
 ).json()
 
 # 3. Save to file
 with open("output.wav", "wb") as f:
-    f.write(base64.b64decode(data["audioBase64"]))
+    f.write(base64.b64decode(data["audio"]))
 print("Saved to output.wav")`,
   }
 
-  const maskedKey = apiKey === "YOUR_API_KEY"
-    ? "YOUR_API_KEY"
-    : `${apiKey.slice(0, 6)}${"•".repeat(24)}${apiKey.slice(-4)}`
-
-  const BASE_URL = typeof window !== "undefined" ? window.location.origin : "https://api.resonix.ai"
+  const BASE_URL = typeof window !== "undefined" ? window.location.origin : "https://resonix.ai"
 
   return (
     <div className="flex gap-0 -m-6 h-[calc(100vh-4rem)] overflow-hidden">
@@ -540,30 +488,13 @@ print("Saved to output.wav")`,
             <Badge variant="secondary" className="text-xs">v1</Badge>
           </div>
 
-          {/* API Key copy widget */}
-          <div className="flex items-center gap-2 bg-zinc-900 dark:bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2">
-            <Shield className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-            <code className="text-xs font-mono text-muted-foreground max-w-[200px] truncate">
-              {keyVisible ? apiKey : maskedKey}
-            </code>
-            <button
-              onClick={() => setKeyVisible((v) => !v)}
-              className="text-muted-foreground hover:text-foreground transition-colors"
-              title={keyVisible ? "Hide key" : "Reveal key"}
-            >
-              {keyVisible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-            </button>
-            <button
-              onClick={() => copyText(apiKey, "header-key")}
-              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-            >
-              {copiedId === "header-key" ? (
-                <Check className="h-3 w-3 text-emerald-400" />
-              ) : (
-                <Copy className="h-3 w-3" />
-              )}
-            </button>
-          </div>
+          <a
+            href="/api-keys"
+            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors bg-zinc-900 dark:bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2"
+          >
+            <Shield className="h-3.5 w-3.5 shrink-0" />
+            Manage API keys
+          </a>
         </div>
 
         {/* Sections */}
@@ -572,15 +503,15 @@ print("Saved to output.wav")`,
           {/* ── Overview ──────────────────────────────────────────────────────── */}
           <Section id="overview" title="Overview">
             <p className="text-muted-foreground text-sm leading-relaxed mb-6">
-              The Resonix API gives you programmatic access to state-of-the-art text-to-speech synthesis.
-              Generate natural-sounding audio in dozens of voices and languages with a single HTTP request.
-              All responses are JSON unless you use the streaming endpoint, which returns raw audio bytes.
+              The Resonix API gives you programmatic access to text-to-speech synthesis.
+              Generate audio across dozens of voices and nine language families with a single HTTP request.
+              All responses are JSON, with the generated audio returned as a base64-encoded string.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
               {[
-                { icon: <Zap className="h-4 w-4 text-primary" />, label: "Low latency", desc: "Sub-second response times" },
-                { icon: <Globe className="h-4 w-4 text-secondary" />, label: "9 languages", desc: "Dozens of voices" },
+                { icon: <Zap className="h-4 w-4 text-primary" />, label: "Simple REST API", desc: "One JSON request per generation" },
+                { icon: <Globe className="h-4 w-4 text-secondary" />, label: "9 language families", desc: "Dozens of built-in voices" },
                 { icon: <Shield className="h-4 w-4 text-emerald-400" />, label: "Secure", desc: "API key auth over HTTPS" },
               ].map((item) => (
                 <div key={item.label} className="glass rounded-xl p-4 flex items-start gap-3">
@@ -614,8 +545,9 @@ print("Saved to output.wav")`,
             <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-xs text-amber-400/90 flex items-start gap-2">
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
               <span>
-                During development, the API is served directly from your Next.js app at <code className="font-mono">/api</code>.
-                Production deployments use <code className="font-mono">https://api.resonix.ai</code>.
+                During local development, the API is served directly from your Next.js app at{" "}
+                <code className="font-mono">http://localhost:3000/api</code>. Use your deployment&apos;s
+                own origin in production.
               </span>
             </div>
           </Section>
@@ -628,33 +560,15 @@ print("Saved to output.wav")`,
               Never expose your API key in client-side code or public repositories.
             </p>
 
-            {/* Masked key widget */}
-            <div className="glass rounded-xl p-4 mb-6">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Your API Key</span>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setKeyVisible((v) => !v)}
-                    className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    {keyVisible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-                    {keyVisible ? "Hide" : "Reveal"}
-                  </button>
-                  <button
-                    onClick={() => copyText(apiKey, "auth-key")}
-                    className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    {copiedId === "auth-key" ? (
-                      <><Check className="h-3 w-3 text-emerald-400" />Copied</>
-                    ) : (
-                      <><Copy className="h-3 w-3" />Copy</>
-                    )}
-                  </button>
-                </div>
-              </div>
-              <code className="text-sm font-mono text-foreground break-all">
-                {keyVisible ? apiKey : maskedKey}
-              </code>
+            {/* Key management note */}
+            <div className="glass rounded-xl p-4 mb-6 flex items-start gap-2 text-xs text-muted-foreground">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
+              <span>
+                Your full API key is shown only once, when you create it on the{" "}
+                <a href="/api-keys" className="text-primary hover:underline">API Keys</a> page.
+                Store it securely — we only keep a hashed copy and cannot display it again.
+                Replace <code className="font-mono text-primary">YOUR_API_KEY</code> in the examples below with your key.
+              </span>
             </div>
 
             <LangTabs value={codeLang} onChange={setCodeLang} />
@@ -674,7 +588,7 @@ print("Saved to output.wav")`,
               about the generation. Use this endpoint when you need the full audio before playback.
             </p>
 
-            <EndpointHeader method="POST" path="/api/tts/generate" />
+            <EndpointHeader method="POST" path="/api/v1/speech" />
 
             <ParamTable
               title="Request Body"
@@ -689,11 +603,12 @@ print("Saved to output.wav")`,
 
             <ResponseTable
               rows={[
-                { field: "id",              type: "string", description: "Unique generation ID" },
-                { field: "audioBase64",     type: "string", description: "Base64-encoded WAV audio data" },
-                { field: "durationSeconds", type: "number", description: "Audio duration in seconds" },
-                { field: "charCount",       type: "number", description: "Characters consumed from your quota" },
-                { field: "modelUsed",       type: "string", description: "Model identifier used for inference" },
+                { field: "id",               type: "string", description: "Unique generation ID" },
+                { field: "audio",            type: "string", description: "Base64-encoded audio data" },
+                { field: "duration_seconds", type: "number", description: "Audio duration in seconds" },
+                { field: "characters_used",  type: "number", description: "Characters consumed from your quota" },
+                { field: "model",            type: "string", description: "Model identifier used for inference" },
+                { field: "format",           type: "string", description: "Audio format of the returned data" },
               ]}
             />
 
@@ -707,40 +622,11 @@ print("Saved to output.wav")`,
             />
           </Section>
 
-          {/* ── Stream Speech ─────────────────────────────────────────────────── */}
-          <Section id="stream" title="Stream Speech" badge="POST">
-            <p className="text-muted-foreground text-sm leading-relaxed mb-6">
-              Returns a raw <code className="font-mono text-primary text-xs">audio/wav</code> stream rather than a JSON
-              response. Ideal for real-time playback where you want to start rendering audio before the full
-              file is generated. Accepts the same parameters as Generate Speech.
-            </p>
-
-            <EndpointHeader method="POST" path="/api/tts/stream" />
-
-            <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4 text-xs text-blue-400/90 flex items-start gap-2 mb-6">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>
-                The streaming endpoint returns binary audio data, not JSON. Set{" "}
-                <code className="font-mono">Content-Type: application/json</code> on the request but read
-                the response body as a binary stream or buffer.
-              </span>
-            </div>
-
-            <LangTabs value={codeLang} onChange={setCodeLang} />
-            <CodeBlock
-              id="stream-code"
-              code={streamCode[codeLang]}
-              lang={codeLang === "js" ? "javascript" : codeLang === "python" ? "python" : "bash"}
-              copiedId={copiedId}
-              setCopiedId={setCopiedId}
-            />
-          </Section>
-
           {/* ── List Voices ───────────────────────────────────────────────────── */}
           <Section id="voices" title="List Voices" badge="GET">
             <p className="text-muted-foreground text-sm leading-relaxed mb-6">
               Returns all available voices. Use the <code className="font-mono text-primary text-xs">id</code> field
-              as the <code className="font-mono text-primary text-xs">voiceId</code> parameter in Generate and Stream requests.
+              as the <code className="font-mono text-primary text-xs">voiceId</code> parameter in Generate requests.
             </p>
 
             <EndpointHeader method="GET" path="/api/voices" />
@@ -765,9 +651,10 @@ print("Saved to output.wav")`,
       "id": "af_heart",
       "name": "Heart",
       "language": "en-US",
-      "gender": "Female",
-      "modelId": "resonix-tts",
-      "tags": ["warm", "professional"]
+      "languageLabel": "American English",
+      "gender": "female",
+      "modelId": "kokoro",
+      "tags": ["american", "english", "female"]
     }
   ]
 }`}
@@ -787,15 +674,15 @@ print("Saved to output.wav")`,
             <GenericTable
               headers={["Code", "Language", "Voices"]}
               rows={[
-                ["en-us", "American English", "8"],
-                ["en-gb", "British English",  "4"],
-                ["es",    "Spanish",           "2"],
-                ["fr",    "French",            "1"],
-                ["hi",    "Hindi",             "2"],
-                ["it",    "Italian",           "2"],
-                ["ja",    "Japanese",          "2"],
-                ["pt",    "Portuguese",        "2"],
-                ["zh",    "Chinese",           "2"],
+                ["en-US", "American English", "19"],
+                ["en-GB", "British English",  "7"],
+                ["es",    "Spanish",          "2"],
+                ["fr",    "French",           "1"],
+                ["hi",    "Hindi",            "4"],
+                ["it",    "Italian",          "2"],
+                ["ja",    "Japanese",         "5"],
+                ["pt",    "Portuguese",       "2"],
+                ["zh",    "Chinese",          "8"],
               ]}
             />
           </Section>
@@ -804,7 +691,10 @@ print("Saved to output.wav")`,
           <Section id="errors" title="Error Reference">
             <p className="text-muted-foreground text-sm leading-relaxed mb-6">
               The API uses standard HTTP status codes. Error responses include a JSON body with an{" "}
-              <code className="font-mono text-primary text-xs">error</code> field describing the issue.
+              <code className="font-mono text-primary text-xs">error</code> object containing{" "}
+              <code className="font-mono text-primary text-xs">message</code>,{" "}
+              <code className="font-mono text-primary text-xs">type</code>, and{" "}
+              <code className="font-mono text-primary text-xs">code</code> fields.
             </p>
 
             <div className="rounded-xl border border-border overflow-hidden mb-6">
@@ -818,10 +708,11 @@ print("Saved to output.wav")`,
                 </thead>
                 <tbody>
                   {[
-                    { code: "Unauthorized",                    status: 401, desc: "Missing or invalid API key" },
-                    { code: "Invalid request",                 status: 400, desc: "Request body validation failed" },
-                    { code: "Monthly character limit exceeded",status: 429, desc: "Upgrade your plan for more characters" },
-                    { code: "Generation failed",               status: 500, desc: "Model inference error" },
+                    { code: "invalid_api_key",                 status: 401, desc: "Missing or invalid API key" },
+                    { code: "invalid_request_error",           status: 400, desc: "Request body validation failed" },
+                    { code: "char_limit_exceeded",             status: 429, desc: "Monthly character quota reached" },
+                    { code: "rate_limit",                      status: 429, desc: "Too many requests per minute" },
+                    { code: "server_error",                    status: 503, desc: "Generation or usage service unavailable" },
                   ].map((row, i) => (
                     <tr key={i} className={cn("border-b border-border/50 last:border-0", i % 2 === 0 ? "" : "bg-muted/10")}>
                       <td className="px-4 py-3 font-mono text-xs text-red-400">{row.code}</td>
@@ -847,8 +738,11 @@ print("Saved to output.wav")`,
             <CodeBlock
               id="error-shape"
               code={`{
-  "error": "Monthly character limit exceeded",
-  "details": "You have used 10,000 of 10,000 characters this month."
+  "error": {
+    "message": "Monthly character limit exceeded",
+    "type": "rate_limit_error",
+    "code": "char_limit_exceeded"
+  }
 }`}
               lang="json"
               copiedId={copiedId}
@@ -859,34 +753,37 @@ print("Saved to output.wav")`,
           {/* ── Rate Limits ───────────────────────────────────────────────────── */}
           <Section id="rate-limits" title="Rate Limits">
             <p className="text-muted-foreground text-sm leading-relaxed mb-6">
-              Limits are enforced per API key. When you exceed the characters-per-month quota, requests
-              return a <code className="font-mono text-primary text-xs">429</code> status until the next billing cycle.
-              Request-per-minute limits use a sliding window.
+              Two independent limits apply. A request-rate limit of{" "}
+              <strong>60 requests per minute</strong> per API key uses a sliding window and returns a{" "}
+              <code className="font-mono text-primary text-xs">429</code> when exceeded. Separately, each
+              plan has a monthly character quota; once it is reached, generation requests return{" "}
+              <code className="font-mono text-primary text-xs">429</code> until the next billing cycle.
             </p>
 
             <GenericTable
-              headers={["Plan", "Chars / month", "Requests / min", "Concurrent"]}
+              headers={["Plan", "Chars / month", "Requests / min"]}
               rows={[
                 [
                   <span key="free" className="inline-flex items-center gap-1.5"><Badge variant="outline" className="text-[10px] px-1.5 py-0">Free</Badge></span>,
-                  "10,000", "10", "1",
+                  "10,000", "60",
                 ],
                 [
                   <span key="pro" className="inline-flex items-center gap-1.5"><Badge variant="default" className="text-[10px] px-1.5 py-0">Pro</Badge></span>,
-                  "1,000,000", "120", "5",
+                  "1,000,000", "60",
                 ],
                 [
                   <span key="ent" className="inline-flex items-center gap-1.5"><Badge variant="secondary" className="text-[10px] px-1.5 py-0">Enterprise</Badge></span>,
-                  "Unlimited", "Custom", "Custom",
+                  "Custom", "Custom",
                 ],
               ]}
             />
 
             <div className="mt-6 rounded-xl border border-border bg-muted/10 p-4 text-xs text-muted-foreground">
-              Rate-limit headers are returned on every response:{" "}
-              <code className="font-mono text-foreground">X-RateLimit-Limit</code>,{" "}
-              <code className="font-mono text-foreground">X-RateLimit-Remaining</code>, and{" "}
-              <code className="font-mono text-foreground">X-RateLimit-Reset</code> (Unix timestamp).
+              Successful responses include{" "}
+              <code className="font-mono text-foreground">X-RateLimit-Remaining</code>. When a request is
+              rate-limited, the <code className="font-mono text-foreground">429</code> response also includes{" "}
+              <code className="font-mono text-foreground">X-RateLimit-Reset</code> (Unix timestamp) and{" "}
+              <code className="font-mono text-foreground">Retry-After</code> (seconds).
             </div>
           </Section>
 

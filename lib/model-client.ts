@@ -3,10 +3,11 @@ const POCKET_TTS_URL  = process.env.POCKET_TTS_URL       || "http://localhost:88
 const MODEL_API_KEY   = process.env.MODEL_SERVER_API_KEY || "";
 
 /** Auth header for internal model servers */
-function modelHeaders(extra: Record<string, string> = {}): Record<string, string> {
-  const h: Record<string, string> = { ...extra };
-  if (MODEL_API_KEY) h["Authorization"] = `Bearer ${MODEL_API_KEY}`;
-  return h;
+export function modelHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  if (!MODEL_API_KEY) {
+    throw new Error("MODEL_SERVER_API_KEY is required to call internal model services")
+  }
+  return { ...extra, Authorization: `Bearer ${MODEL_API_KEY}` }
 }
 
 // Native Pocket TTS voice IDs (kyutai built-in voices)

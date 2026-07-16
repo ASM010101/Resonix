@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 
 import { NextResponse } from "next/server"
+import { modelHeaders } from "@/lib/model-client"
 
 export interface VoiceInfo {
   id: string
@@ -118,7 +119,7 @@ export async function GET() {
 
   try {
     const res = await fetch(`${baseUrl}/v1/audio/voices`, {
-      headers: { Accept: "application/json" },
+      headers: modelHeaders({ Accept: "application/json" }),
       // Fail fast if the local server is unavailable
       signal: AbortSignal.timeout(3000),
     })

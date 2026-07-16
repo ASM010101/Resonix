@@ -8,43 +8,43 @@ const features = [
     icon: Mic2,
     k: "TTS",
     t: "Text to Speech",
-    d: "Transform any text into lifelike speech with precise control over emotion, pace, and tone across 50+ languages.",
-    badge: "50+ Languages",
+    d: "Generate natural speech with Kokoro voices across the nine language families exposed by the voice catalog.",
+    badge: "9 Languages",
   },
   {
     icon: Copy,
     k: "Clone",
-    t: "Voice Cloning",
-    d: "Clone any voice from a 10-second sample. Professional-grade realism that's indistinguishable from the original.",
-    badge: "10s Sample",
+    t: "Voice Profiles",
+    d: "Create reusable voice profiles from reference audio and keep each profile isolated to its owner.",
+    badge: "Private Profiles",
   },
   {
     icon: Zap,
     k: "Stream",
-    t: "Real-time Streaming",
-    d: "Sub-100ms first-byte latency for seamless real-time voice applications, AI agents, and live interactions.",
-    badge: "<100ms Latency",
+    t: "Chunked Playback",
+    d: "Start playback from length-prefixed audio chunks while longer synthesis requests continue processing.",
+    badge: "Binary Streaming",
   },
   {
     icon: Repeat2,
-    k: "Transform",
-    t: "Speech Transform",
-    d: "Convert any voice to another while preserving every nuance, emotion, and cadence of the original speech.",
-    badge: "Voice-to-Voice",
+    k: "Control",
+    t: "Speech Controls",
+    d: "Choose a voice, speed, volume, and output format through validated dashboard and API requests.",
+    badge: "Typed Inputs",
   },
   {
     icon: Layers,
-    k: "Router",
-    t: "Multi-Model Engine",
-    d: "Intelligently routes to the best model for each task — always delivering optimal quality and speed.",
-    badge: "Auto-Routing",
+    k: "Models",
+    t: "Multi-Engine Runtime",
+    d: "Route synthesis between Kokoro, Pocket TTS, and Chatterbox voice cloning services.",
+    badge: "3 Engines",
   },
   {
     icon: Code2,
     k: "API",
     t: "Developer API",
-    d: "Production-ready REST API and SDKs for Python, JS, and more. Integrate voice into your app in minutes.",
-    badge: "SDKs Included",
+    d: "Use hashed API keys, documented REST endpoints, usage metering, and a lightweight Python client.",
+    badge: "REST + Python",
   },
 ];
 
@@ -123,13 +123,13 @@ export function Features() {
         {/* Bottom row */}
         <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-[18px] text-[13.9px] text-[#5b3b28] font-semibold">
           <div className="rounded-[18px] border border-[#e2c6aa] bg-[#fbf3e8] px-5 py-4 text-center md:text-left hover:shadow-sm transition-shadow">
-            SIP / PSTN bridge — bring your own number
+            Server-side API keys are stored as one-way SHA-256 hashes
           </div>
           <div className="rounded-[18px] border border-[#e2c6aa] bg-[#fbf3e8] px-5 py-4 text-center md:text-left hover:shadow-sm transition-shadow">
-            HIPAA + SOC 2 • On-prem VPC available
+            Character quotas are reserved atomically before inference
           </div>
           <div className="rounded-[18px] border border-[#e2c6aa] bg-[#fbf3e8] px-5 py-4 text-center md:text-left hover:shadow-sm transition-shadow">
-            WebRTC SDK • React / iOS / Android
+            Self-hostable inference services with authenticated access
           </div>
         </div>
 

@@ -18,7 +18,6 @@ const eslintConfig = [
       "model-server/**",
       "chatterbox-server/**",
       "pocket-tts-server/**",
-      "resonix-scroll-animated-landing-page/**",
       "sdk/**",
       "scripts/**",
       "next-env.d.ts",

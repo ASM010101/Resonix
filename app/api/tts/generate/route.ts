@@ -4,6 +4,12 @@ import { z } from "zod"
 import { db } from "@/lib/db"
 import { modelClient } from "@/lib/model-client"
 import { rateLimit, rateLimitResponse } from "@/lib/rate-limit"
+import {
+  completeUsage,
+  isQuotaExceeded,
+  releaseUsage,
+  reserveUsage,
+} from "@/lib/usage"
 
 const schema = z.object({
   text: z.string().min(1).max(5000),
@@ -43,19 +49,25 @@ export async function POST(req: Request) {
     })
   }
 
-  // Check char limit
-  const currentMonth = new Date().getMonth() + 1
-  const currentYear = new Date().getFullYear()
-  const monthUsage = await db.usageRecord.findUnique({ where: { userId_month_year: { userId: user.id, month: currentMonth, year: currentYear } } })
-  const charsUsedThisMonth = monthUsage?.chars ?? 0
-  if (charsUsedThisMonth + text.length > user.charsLimit) {
-    return NextResponse.json({ error: "Monthly character limit exceeded. Please upgrade your plan." }, { status: 429 })
+  let reservation
+  try {
+    reservation = await reserveUsage({
+      userId: user.id,
+      charsLimit: user.charsLimit,
+      text,
+      voiceId,
+      modelId,
+    })
+  } catch (error) {
+    if (isQuotaExceeded(error)) {
+      return NextResponse.json(
+        { error: "Monthly character limit exceeded. Please upgrade your plan." },
+        { status: 429 },
+      )
+    }
+    console.error("Unable to reserve generation quota", error)
+    return NextResponse.json({ error: "Usage service unavailable" }, { status: 503 })
   }
-
-  // Create pending generation record
-  const generation = await db.generation.create({
-    data: { userId: user.id, text, voiceId, modelId, charCount: text.length, status: "PROCESSING" },
-  })
 
   try {
     // Call model server
@@ -68,21 +80,14 @@ export async function POST(req: Request) {
       response_format: responseFormat,
     })
 
-    // Update generation record
-    await db.generation.update({
-      where: { id: generation.id },
-      data: { status: "DONE", durationSeconds: result.duration_seconds, audioUrl: result.audio_url ?? null },
-    })
-
-    // Update usage
-    await db.usageRecord.upsert({
-      where: { userId_month_year: { userId: user.id, month: currentMonth, year: currentYear } },
-      update: { chars: { increment: text.length } },
-      create: { userId: user.id, month: currentMonth, year: currentYear, chars: text.length },
+    await completeUsage(reservation, {
+      durationSeconds: result.duration_seconds,
+      audioUrl: result.audio_url ?? null,
+      modelId: result.model_used,
     })
 
     return NextResponse.json({
-      id: generation.id,
+      id: reservation.generationId,
       audioBase64: result.audio_base64,
       audioUrl: result.audio_url,
       durationSeconds: result.duration_seconds,
@@ -91,7 +96,10 @@ export async function POST(req: Request) {
       format: responseFormat,
     })
   } catch (error) {
-    await db.generation.update({ where: { id: generation.id }, data: { status: "FAILED", errorMessage: String(error) } })
-    return NextResponse.json({ error: "Generation failed. Please try again." }, { status: 500 })
+    console.error("TTS generation failed", error)
+    await releaseUsage(reservation, error).catch((releaseError) => {
+      console.error("Failed to release generation quota", releaseError)
+    })
+    return NextResponse.json({ error: "Generation failed. Please try again." }, { status: 503 })
   }
 }

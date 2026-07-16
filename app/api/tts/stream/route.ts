@@ -4,6 +4,12 @@ import { z } from "zod"
 import { db } from "@/lib/db"
 import { modelClient } from "@/lib/model-client"
 import { rateLimit, rateLimitResponse } from "@/lib/rate-limit"
+import {
+  completeUsage,
+  isQuotaExceeded,
+  releaseUsage,
+  reserveUsage,
+} from "@/lib/usage"
 
 export const dynamic = "force-dynamic"
 
@@ -44,11 +50,32 @@ export async function POST(req: Request) {
     })
   }
 
+  let reservation
+  try {
+    reservation = await reserveUsage({
+      userId: user.id,
+      charsLimit: user.charsLimit,
+      text,
+      voiceId,
+      modelId: isPocketTTS ? "pocket-tts" : "kokoro",
+    })
+  } catch (error) {
+    if (isQuotaExceeded(error)) {
+      return NextResponse.json({ error: "Monthly character limit exceeded." }, { status: 429 })
+    }
+    console.error("Unable to reserve stream quota", error)
+    return NextResponse.json({ error: "Usage service unavailable" }, { status: 503 })
+  }
+
   let upstream: Response
   try {
     upstream = await modelClient.streamSpeech({ text, voice_id: voiceId, speed, volume })
-  } catch (e) {
-    return NextResponse.json({ error: String(e) }, { status: 503 })
+  } catch (error) {
+    console.error("TTS stream failed", error)
+    await releaseUsage(reservation, error).catch((releaseError) => {
+      console.error("Failed to release stream quota", releaseError)
+    })
+    return NextResponse.json({ error: "Speech service unavailable" }, { status: 503 })
   }
 
   const modelUsed = isPocketTTS ? "pocket-tts" : "kokoro"
@@ -79,22 +106,14 @@ export async function POST(req: Request) {
           }
         }
         const durationSeconds = totalPcmBytes / (parseInt(sampleRate) * 2)
-        const now = new Date()
-        await Promise.all([
-          db.generation.create({
-            data: {
-              userId: user!.id, text, voiceId, modelId: modelUsed,
-              charCount: text.length, status: "DONE",
-              durationSeconds: parseFloat(durationSeconds.toFixed(2)),
-            },
-          }),
-          db.usageRecord.upsert({
-            where: { userId_month_year: { userId: user!.id, month: now.getMonth() + 1, year: now.getFullYear() } },
-            update: { chars: { increment: text.length } },
-            create: { userId: user!.id, month: now.getMonth() + 1, year: now.getFullYear(), chars: text.length },
-          }),
-        ])
-      } catch { /* non-critical */ }
+        await completeUsage(reservation, {
+          durationSeconds: parseFloat(durationSeconds.toFixed(2)),
+          modelId: modelUsed,
+        })
+      } catch (error) {
+        console.error("Stream accounting failed", error)
+        await releaseUsage(reservation, error).catch(() => {})
+      }
     })()
 
     return new Response(browserStream, {
@@ -125,27 +144,11 @@ export async function POST(req: Request) {
   let off = 0
   for (const c of wavChunks) { wavData.set(c, off); off += c.length }
 
-  // Fire-and-forget usage tracking
   const durationSeconds = Math.max(0, totalLen - 44) / (24000 * 2)
-  void (async () => {
-    try {
-      const now = new Date()
-      await Promise.all([
-        db.generation.create({
-          data: {
-            userId: user!.id, text, voiceId, modelId: modelUsed,
-            charCount: text.length, status: "DONE",
-            durationSeconds: parseFloat(durationSeconds.toFixed(2)),
-          },
-        }),
-        db.usageRecord.upsert({
-          where: { userId_month_year: { userId: user!.id, month: now.getMonth() + 1, year: now.getFullYear() } },
-          update: { chars: { increment: text.length } },
-          create: { userId: user!.id, month: now.getMonth() + 1, year: now.getFullYear(), chars: text.length },
-        }),
-      ])
-    } catch { /* non-critical */ }
-  })()
+  await completeUsage(reservation, {
+    durationSeconds: parseFloat(durationSeconds.toFixed(2)),
+    modelId: modelUsed,
+  })
 
   // Wrap as single length-prefixed chunk (same format as Pocket TTS)
   const lenBuf = new Uint8Array(4)
